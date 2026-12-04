@@ -1,0 +1,9 @@
+,dtype,missing,unique
+id,str,0,159571
+comment_text,str,0,159571
+toxic,int64,0,2
+severe_toxic,int64,0,2
+obscene,int64,0,2
+threat,int64,0,2
+insult,int64,0,2
+identity_hate,int64,0,2
