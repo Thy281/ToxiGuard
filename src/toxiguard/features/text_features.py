@@ -16,14 +16,15 @@ else:
 INPUT = ROOT / "data" / "interim" / "train.csv"
 OUTPUT = ROOT / "data" / "processed" / "tfidf.npz"
 
-def tf_idf(textos, vectorizer=None, max_features=10000, ngram_range=(1, 2)):
+def tf_idf(textos=None, vectorizer=None, max_features=10000, ngram_range=(1, 2)):
     if vectorizer is None:
-        vectorizer = TfidfVectorizer(
-            max_features=max_features,
-            ngram_range=ngram_range,
-        )
+        vectorizer = TfidfVectorizer(max_features=max_features, ngram_range=ngram_range)
+        if textos is None:
+            return vectorizer
         features = vectorizer.fit_transform(textos)
     else:
+        if textos is None:
+            return vectorizer
         features = vectorizer.transform(textos)
 
     return features, vectorizer
