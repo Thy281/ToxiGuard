@@ -22,7 +22,7 @@ else:
 
 # %%
 # Define a entrada limpa e a pasta dos relatórios, sem modificar o dataset.
-INPUT = ROOT / "data" / "interim" / "train.csv"
+INPUT = ROOT / "data" / "processed" / "train.csv"
 OUTPUT = ROOT / "artifacts" / "exploration" / "cleaning"
 
 
