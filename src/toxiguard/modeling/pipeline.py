@@ -3,6 +3,9 @@
 from pathlib import Path
 
 import pandas as pd
+from imblearn.over_sampling import RandomOverSampler
+from imblearn.under_sampling import RandomUnderSampler
+from imblearn.pipeline import Pipeline as SamplingPipeline
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import GridSearchCV, KFold, train_test_split
@@ -62,10 +65,29 @@ def split_dataset(df, test_size=0.2, random_state=42):
 
 # %%
 # Encadeia TF-IDF e um classificador por rótulo. Cada fold aprende seu próprio vocabulário.
-def create_pipeline(model):
-    return Pipeline([
+def create_pipeline(model, sampling=None):
+    steps = []
+
+    if sampling == "over":
+        steps.append((
+            "sampler",
+            RandomOverSampler(sampling_strategy=0.2, random_state=42)
+        ))
+
+    elif sampling == "under":
+        steps.append((
+            "sampler",
+            RandomUnderSampler(sampling_strategy=0.2, random_state=42)
+        ))
+
+    elif sampling is not None:
+        raise ValueError("sampling deve ser None, 'over' ou 'under'.")
+    
+    steps.append(("classifier", model))
+
+    return Pipeline(steps=[
         ("tfidf", tf_idf()),
-        ("model", OneVsRestClassifier(model, n_jobs=1)),
+        ("model", OneVsRestClassifier(SamplingPipeline(steps=steps), n_jobs=1)),
     ])
 
 # %%
@@ -74,32 +96,34 @@ def get_models():
     return {
         "LogisticRegression": {
             "model": LogisticRegression(max_iter=2000, class_weight="balanced", random_state=42),
-            "params": {"model__estimator__C": [0.1, 1, 10]},
+            "params": {"model__estimator__classifier__C": [0.1, 1, 10]},
         },
         "RandomForest": {
             "model": RandomForestClassifier(random_state=42, class_weight="balanced", n_jobs=1),
             "params": {
-                "model__estimator__n_estimators": [100, 200],
-                "model__estimator__max_depth": [10, 20],
+                "model__estimator__classifier__n_estimators": [100, 200],
+                "model__estimator__classifier__max_depth": [10, 20],
             },
         },
         "MultinomialNB": {
             "model": MultinomialNB(),
-            "params": {"model__estimator__alpha": [0.1, 0.5, 1.0]},
+            "params": {"model__estimator__classifier__alpha": [0.1, 0.5, 1.0]},
         },
     }
 
 
 # %%
 # Configura a busca com validação cruzada apenas no treino. A média macro dá o mesmo peso a cada rótulo. AP escolhe o melhor ajuste.
-def create_grid_search(model, params, n_splits=5):
+def create_grid_search(model, params, n_splits=5, sampling=None):
     return GridSearchCV(
-        estimator=create_pipeline(model),
+        estimator=create_pipeline(model, sampling=sampling),
         param_grid=params,
-        scoring={"AP": "average_precision_macro", "F1": "f1_macro", "Recall": "recall_macro", "Precision": "precision_macro"},
+        scoring={"AP": "average_precision", "F1": "f1_macro", "Recall": "recall_macro", "Precision": "precision_macro"},
         refit="AP",
         cv=KFold(n_splits=n_splits, shuffle=True, random_state=42),
         n_jobs=2,
         verbose=2,
         error_score="raise",
     )
+
+# %%
