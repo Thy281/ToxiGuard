@@ -86,6 +86,35 @@ python src/evaluation/run_evaluation.py
 
 O treino executa nove combinações. A avaliação reutiliza os modelos none e over salvos no MLflow; exige banco e artefatos disponíveis.
 
+## API de predição
+
+A API recebe comentários em inglês e retorna probabilidades das seis categorias, **sem retreinar**. [predict.py](src/toxiguard/inference/predict.py) reutiliza a limpeza e o pipeline salvo; [main.py](src/toxiguard/api/main.py) valida os pedidos e carrega o modelo uma vez ao iniciar.
+
+Com o ambiente ativo, MLflow na porta 5000 e os artefatos disponíveis:
+
+```bash
+python -m uvicorn toxiguard.api.main:app --host 127.0.0.1 --port 8000
+```
+
+Abra o [Swagger](http://127.0.0.1:8000/docs), selecione **POST /predict → Try it out**, informe o JSON e clique em **Execute**:
+
+```json
+{
+  "comentarios": ["Thank you for your help", "You are an idiot"]
+}
+```
+
+A resposta contém `resultados`, na mesma ordem da entrada. Cada item possui seis probabilidades que não precisam somar 1, pois os rótulos podem coexistir. São aceitos de 1 a 100 comentários; entradas inválidas ou textos vazios após a limpeza retornam `422`. A rota raiz `/` não foi criada; use `/docs` para testar.
+
+O modelo padrão é **LogisticRegression_over**, carregado diretamente da run `04dcdade27284aee9c38dab2d1f4058e`, não do Model Registry. Para trocar o modelo ou o servidor, defina antes de iniciar:
+
+```bash
+export TOXIGUARD_MODEL_URI="runs:/ID_DO_TREINAMENTO/model"
+export MLFLOW_TRACKING_URI="http://127.0.0.1:5000"
+```
+
+A API é uma demonstração local sem autenticação. Retorna probabilidades, não decisões de bloqueio, métricas de avaliação ou ranking top 5%.
+
 ## Código
 
 [EDA](notebooks/) · [Limpeza](src/toxiguard/cleaning/cleaning.py) · [Pipeline](src/toxiguard/modeling/pipeline.py) · [Treinamento](src/toxiguard/modeling/training.py) · [Avaliação](src/evaluation/run_evaluation.py)
