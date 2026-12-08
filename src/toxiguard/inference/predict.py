@@ -4,7 +4,7 @@ import mlflow
 import mlflow.sklearn
 
 from toxiguard.cleaning.cleaning import clean_text
-from toxiguard.modeling_1.pipeline_tfidf import labels
+from toxiguard.modeling.pipeline import labels
 
 def load_model():
     tracking_uri = os.getenv("MLFLOW_TRACKING_URI", "http://127.0.0.1:5000")

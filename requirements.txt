@@ -13,3 +13,5 @@ catboost==1.2.10
 imbalanced-learn==0.14.2
 optuna==5.1.0
 nltk==3.10.4
+fastapi==0.165.1
+uvicorn==0.55.0
