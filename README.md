@@ -2,7 +2,10 @@
 
 **Classificação multilabel de comentários tóxicos com NLP, TF-IDF e rastreamento de experimentos no MLflow.**
 
-Português · [English](README.en.md)
+## Idiomas / Languages
+
+- **Português:** documentação nesta página.
+- **English:** read the full documentation in [English](README.en.md).
 
 ToxiGuard investiga como identificar seis tipos de toxicidade e priorizar comentários para revisão humana. O projeto cobre análise exploratória, limpeza de texto, comparação de modelos e avaliação de rankings sob um orçamento de revisão de 5% por categoria.
 
