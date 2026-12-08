@@ -18,6 +18,9 @@ from sklearn.metrics import (
     precision_score,
     recall_score,
 )
+from src.evaluation.ranking_metrics import (
+    ranking_metrics_at_5_percent
+)
 
 # %%
 
@@ -36,6 +39,14 @@ def evaluate_model(model, X_test, y_test, split, threshold=0.5):
         f"{split}_recall": recall_score(y_test, predictions, average="macro", zero_division = 0),
         f"{split}_f1": f1_score(y_test, predictions, average="macro", zero_division = 0),
     }
+
+    for index, label in enumerate(y_test.columns):
+        ranking = ranking_metrics_at_5_percent(
+            y_test.iloc[:, index],
+            probabilities[:, index],
+        )
+        for name, value in ranking.items():
+            metrics[f"{split}_{label}_{name}"] = float(value)
 
     mlflow.log_metrics(metrics)
     return metrics
